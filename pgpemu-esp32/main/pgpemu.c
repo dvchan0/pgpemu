@@ -4,6 +4,7 @@
 #include "button_input.h"
 #include "config_secrets.h"
 #include "config_storage.h"
+#include "display_output.h"
 #include "led_output.h"
 #include "log_tags.h"
 #include "pgp_autobutton.h"
@@ -52,6 +53,9 @@ void app_main()
         ESP_LOGI(PGPEMU_TAG, "log levels default");
         log_levels_min();
     }
+
+    // display (stub backend for now; replace with TFT/OLED driver later)
+    init_display_output();
 
     // rgb led
     if (settings.use_led)
@@ -112,6 +116,7 @@ void app_main()
              PGP_MAC[0], PGP_MAC[1], PGP_MAC[2],
              PGP_MAC[3], PGP_MAC[4], PGP_MAC[5]);
     ESP_LOGI(PGPEMU_TAG, "Ready.");
+    display_show_boot(PGP_CLONE_NAME, PGP_MAC);
 
     // make settings available
     settings_ready();
@@ -120,4 +125,5 @@ void app_main()
     show_rgb_event(false, true, false, 1000);
     // show blue until someone connects
     show_rgb_event(false, false, true, 0);
+    display_show_state(DISPLAY_STATE_READY, "advertising");
 }

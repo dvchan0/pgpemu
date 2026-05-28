@@ -4,12 +4,13 @@
 
 #include "pgp_handshake_multi.h"
 
+#include "bt_compat.h"
 #include "led_output.h"
 #include "log_tags.h"
 
 static int active_connections = 0;
 
-#define MAX_CONNECTIONS CONFIG_BT_ACL_CONNECTIONS
+#define MAX_CONNECTIONS PGP_BT_MAX_CONNECTIONS
 
 // map which cert_states index corresponds to which conn_id
 static uint16_t conn_id_map[MAX_CONNECTIONS] = {0};

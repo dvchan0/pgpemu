@@ -5,7 +5,9 @@
 #include "esp_gatt_defs.h"
 #include "esp_log.h"
 #include "esp_system.h"
+#include "esp_random.h"
 
+#include "display_output.h"
 #include "led_output.h"
 #include "log_tags.h"
 #include "pgp_autobutton.h"
@@ -113,24 +115,28 @@ void handle_led_notify_from_app(esp_gatt_if_t gatts_if, uint16_t conn_id, const 
     {
         // only white
         ESP_LOGW(LEDHANDLER_TAG, "Can't spin Pokestop. Bag is full.");
+        display_show_state(DISPLAY_STATE_BAG_FULL, NULL);
         show_rgb_event(true, false, false, 3 * led_duration_ms);
     }
     else if (count_red && count_off && count_red == count_notoff)
     {
         // blinking just red
         ESP_LOGW(LEDHANDLER_TAG, "Pokeballs are empty or Pokestop went out of range.");
+        display_show_state(DISPLAY_STATE_BALLS_EMPTY, NULL);
         show_rgb_event(true, false, false, 1 * led_duration_ms);
     }
     else if (count_red && !count_off && count_red == count_notoff)
     {
         // only red
         ESP_LOGW(LEDHANDLER_TAG, "Can't catch Pokemon. Box is full.");
+        display_show_state(DISPLAY_STATE_BOX_FULL, NULL);
         show_rgb_event(true, false, false, 3 * led_duration_ms);
     }
     else if (count_green && count_green == count_notoff)
     {
         // blinking green
         ESP_LOGI(LEDHANDLER_TAG, "Pokemon in range!");
+        display_show_state(DISPLAY_STATE_POKEMON_IN_RANGE, NULL);
         if (get_setting(&settings.autocatch))
         {
             press_button = true;
@@ -140,12 +146,14 @@ void handle_led_notify_from_app(esp_gatt_if_t gatts_if, uint16_t conn_id, const 
     {
         // blinking yellow
         ESP_LOGI(LEDHANDLER_TAG, "New Pokemon in range!");
+        display_show_state(DISPLAY_STATE_POKEMON_IN_RANGE, "new species");
         press_button = true;
     }
     else if (count_blue && count_blue == count_notoff)
     {
         // blinking blue
         ESP_LOGI(LEDHANDLER_TAG, "Pokestop in range!");
+        display_show_state(DISPLAY_STATE_POKESTOP_IN_RANGE, NULL);
         if (get_setting(&settings.autospin))
         {
             press_button = true;
@@ -159,6 +167,7 @@ void handle_led_notify_from_app(esp_gatt_if_t gatts_if, uint16_t conn_id, const 
                 show_rgb_event(false, true, false, led_duration_ms); // green
             }
             ESP_LOGI(LEDHANDLER_TAG, "Caught Pokemon after %d ball shakes.", count_ballshake);
+            display_show_state(DISPLAY_STATE_CAUGHT, "pokemon");
         }
         else if (count_red)
         {
@@ -166,10 +175,12 @@ void handle_led_notify_from_app(esp_gatt_if_t gatts_if, uint16_t conn_id, const 
                 show_rgb_event(true, false, true, led_duration_ms); // pink
             }
             ESP_LOGI(LEDHANDLER_TAG, "Pokemon fled after %d ball shakes.", count_ballshake);
+            display_show_state(DISPLAY_STATE_FLED, NULL);
         }
         else
         {
             ESP_LOGE(LEDHANDLER_TAG, "I don't know what the Pokemon did after %d ball shakes.", count_ballshake);
+            display_show_state(DISPLAY_STATE_UNKNOWN, "ballshake");
         }
     }
     else if (count_red && count_green && count_blue && !count_off)
@@ -179,17 +190,20 @@ void handle_led_notify_from_app(esp_gatt_if_t gatts_if, uint16_t conn_id, const 
         }
         // blinking grb-grb...
         ESP_LOGI(LEDHANDLER_TAG, "Got items from Pokestop.");
+        display_show_state(DISPLAY_STATE_ITEMS, NULL);
     }
     else
     {
         if (get_setting(&settings.autospin) || get_setting(&settings.autocatch))
         {
             ESP_LOGE(LEDHANDLER_TAG, "Unhandled Color pattern, pushing button in any case");
+            display_show_state(DISPLAY_STATE_UNKNOWN, "auto press");
             press_button = true;
         }
         else
         {
             ESP_LOGE(LEDHANDLER_TAG, "Unhandled Color pattern");
+            display_show_state(DISPLAY_STATE_UNKNOWN, "pattern");
         }
     }
 

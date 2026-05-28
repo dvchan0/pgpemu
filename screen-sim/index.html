@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PGPEMU Screen Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">PGPEMU display preview</p>
+        <h1>Screen simulator</h1>
+        <p class="lede">
+          A local preview of the display states the firmware emits. Use the buttons below or the arrow keys to switch scenes.
+        </p>
+      </div>
+      <div class="meta">
+        <div><span>Target</span><strong>LILYGO T-Display style 135x240</strong></div>
+        <div><span>Input</span><strong>Mock state cycling</strong></div>
+        <div><span>Limit</span><strong>No BLE in the simulator</strong></div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="device-shell">
+        <div class="device-label">ESP32 Screen</div>
+        <div class="screen-frame">
+          <canvas id="screen" width="135" height="240" aria-label="simulated device display"></canvas>
+          <div class="screen-glare"></div>
+        </div>
+      </section>
+
+      <aside class="control-panel">
+        <section class="card">
+          <h2>Scenes</h2>
+          <div id="sceneButtons" class="scene-buttons"></div>
+        </section>
+
+        <section class="card">
+          <h2>Event feed</h2>
+          <p id="subtitle" class="subtitle"></p>
+          <div id="details" class="details"></div>
+        </section>
+
+        <section class="card help-card">
+          <h2>Shortcuts</h2>
+          <ul>
+            <li>Left / Right: change scene</li>
+            <li>Space: replay the current scene animation</li>
+            <li>1-0: jump to a specific state</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

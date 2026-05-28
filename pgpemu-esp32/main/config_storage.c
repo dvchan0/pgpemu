@@ -1,5 +1,6 @@
 #include "config_storage.h"
 
+#include "bt_compat.h"
 #include "config_secrets.h"
 #include "log_tags.h"
 #include "nvs_helper.h"
@@ -122,14 +123,14 @@ void read_stored_settings(bool use_mutex)
     err = nvs_get_u8(user_settings_handle, KEY_CONNECTION_COUNT, &connection_count);
     if (nvs_read_check(CONFIG_STORAGE_TAG, err, KEY_CONNECTION_COUNT))
     {
-        if (connection_count <= CONFIG_BT_ACL_CONNECTIONS && connection_count > 0)
+        if (connection_count <= PGP_BT_MAX_CONNECTIONS && connection_count > 0)
         {
             settings.target_active_connections = connection_count;
         }
         else
         {
             ESP_LOGE(CONFIG_STORAGE_TAG, "invalid target active connections: %d (1-%d allowed)",
-                     connection_count, CONFIG_BT_ACL_CONNECTIONS);
+                     connection_count, PGP_BT_MAX_CONNECTIONS);
         }
     }
 

@@ -6,6 +6,7 @@
 
 #include "button_input.h"
 
+#include "bt_compat.h"
 #include "pgp_handshake_multi.h"
 #include "pgp_gap.h"
 #include "led_output.h"
@@ -79,7 +80,7 @@ static void button_input_task(void *pvParameters)
                 pgp_advertise_stop();
                 show_rgb_event(false, false, false, 0);
             }
-            else if (active_connections + 1 <= CONFIG_BT_ACL_CONNECTIONS)
+            else if (active_connections + 1 <= PGP_BT_MAX_CONNECTIONS)
             {
                 // target connections reached but more connections still possible
                 ESP_LOGI(BUTTON_INPUT_TAG, "button -> advertise");

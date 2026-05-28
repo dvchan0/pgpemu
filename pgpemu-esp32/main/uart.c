@@ -6,6 +6,7 @@
 
 #include "uart.h"
 
+#include "bt_compat.h"
 #include "config_secrets.h"
 #include "config_storage.h"
 #include "log_tags.h"
@@ -43,8 +44,7 @@ void init_uart()
         .parity = UART_PARITY_DISABLE,
         .stop_bits = UART_STOP_BITS_1,
         .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
-        .rx_flow_ctrl_thresh = 0,
-        .use_ref_tick = 0};
+        .rx_flow_ctrl_thresh = 0};
 
     uart_param_config(EX_UART_NUM, &uart_config);
 
@@ -217,7 +217,7 @@ static void uart_event_task(void *pvParameters)
                     ESP_LOGI(UART_TAG, "- p - toggle powerbank ping");
                     ESP_LOGI(UART_TAG, "- i - toggle showing autospin/catch actions on LED");
                     ESP_LOGI(UART_TAG, "- l - toggle verbose logging");
-                    ESP_LOGI(UART_TAG, "- m... - set maximum client connections (eg. 3 clients max. with 'm3', up to %d)", CONFIG_BT_ACL_CONNECTIONS);
+                    ESP_LOGI(UART_TAG, "- m... - set maximum client connections (eg. 3 clients max. with 'm3', up to %d)", PGP_BT_MAX_CONNECTIONS);
                     ESP_LOGI(UART_TAG, "- S - save user settings permanently");
                     ESP_LOGI(UART_TAG, "Hardware Settings (only read at boot time, use 'S' to save):");
                     ESP_LOGI(UART_TAG, "- B - toggle input button available");
@@ -583,14 +583,14 @@ static void uart_target_connections_handler()
     }
     else if (buf < '1' || buf > '9')
     {
-        ESP_LOGE(UART_TAG, "only ascii numbers 1-%d are allowed", CONFIG_BT_ACL_CONNECTIONS);
+        ESP_LOGE(UART_TAG, "only ascii numbers 1-%d are allowed", PGP_BT_MAX_CONNECTIONS);
         return;
     }
 
     int new_value = buf - '0';
-    if (new_value < 1 || new_value > CONFIG_BT_ACL_CONNECTIONS)
+    if (new_value < 1 || new_value > PGP_BT_MAX_CONNECTIONS)
     {
-        ESP_LOGE(UART_TAG, "out of range: 1-%d", CONFIG_BT_ACL_CONNECTIONS);
+        ESP_LOGE(UART_TAG, "out of range: 1-%d", PGP_BT_MAX_CONNECTIONS);
         return;
     }
 
